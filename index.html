@@ -1132,22 +1132,22 @@
         #site-footer {
             background: #090b10;
             border-top: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 44px 20px;
-            text-align: center;
+            padding: 36px 24px;
+            text-align: left;
         }
         #site-footer .footer-inner {
-            max-width: 900px;
+            max-width: 1240px;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             gap: 14px;
         }
         #site-footer .footer-brand {
             display: inline-flex;
             align-items: center;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 12px;
         }
         #site-footer .footer-logo-badge {
@@ -1179,6 +1179,8 @@
             color: #94a3b8;
             line-height: 1.6;
             margin: 0;
+            text-align: left;
+            white-space: nowrap;
         }
         #site-footer .footer-copy strong {
             color: #f8fafc;
@@ -1621,7 +1623,7 @@
                     <li><a href="#products">Sản phẩm</a></li>
                     <li><a href="#meetings">Buổi họp</a></li>
                 </ul>
-                    <a href="https://drive.google.com/file/d/1z813-cS8ZiVb7I3W74LimQnbMKsjtBpU/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-book"></i> Báo Cáo Đồ Án</a>
+                    <a href="https://drive.google.com/file/d/1tYSkA3BYHC_YdeaJNhu921B5WgY5YWru/view?usp=sharing" target="_blank" rel="noopener noreferrer" class="nav-btn"><i class="fa-solid fa-book"></i> Cuốn Báo Cáo Đồ Án</a>
             </nav>
         </div>
     </header>
@@ -1668,8 +1670,8 @@
                 </div>
                 <div class="stat-card">
                     <i class="fa-solid fa-calendar-check"></i>
-                    <span class="stat-number">06 Tuần</span>
-                    <span class="stat-label">Lộ trình triển khai (Tuần 3–8)</span>
+                    <span class="stat-number">07 Tuần</span>
+                    <span class="stat-label">Lộ trình triển khai (Tuần 3-11)</span>
                 </div>
                 <div class="stat-card">
                     <i class="fa-solid fa-shield-heart"></i>
@@ -1700,12 +1702,322 @@
     </section>
 
 <!-- Danh Sách Thành Viên (05 Người + Khung Ảnh Tập Thể) -->
+    <style>
+        /* Nâng cấp tương tác trên thẻ thành viên */
+        #members .member-avatar-wrapper {
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        #members .member-avatar-wrapper::after {
+            content: "\f00e";
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #facc15;
+            color: #0b0d12;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+            opacity: 0.92;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+        #members .member-avatar-wrapper:hover::after {
+            transform: scale(1.12);
+            background: #fde047;
+        }
+        #members .member-actions-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-top: auto;
+        }
+        #members .btn-member-detail {
+            width: 100%;
+            padding: 7px 10px;
+            border-radius: 99px;
+            border: 1px solid rgba(250, 204, 21, 0.38);
+            background: rgba(250, 204, 21, 0.12);
+            color: #fde047;
+            font-family: inherit;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: var(--transition);
+        }
+        #members .btn-member-detail:hover {
+            background: #facc15;
+            color: #0b0d12;
+            border-color: #facc15;
+        }
+
+        /* Modal Hồ Sơ Chi Tiết Thành Viên */
+        #member-modal .member-modal-card {
+            max-width: 850px;
+            width: 100%;
+            text-align: left;
+            background: #121620;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            border-radius: 22px;
+            padding: 28px 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+        }
+        #member-modal .mm-top {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 20px;
+        }
+        #member-modal .mm-photo-wrap {
+            width: 168px;
+            height: 168px;
+            border-radius: 20px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 2.5px solid #facc15;
+            box-shadow: 0 10px 28px rgba(250, 204, 21, 0.24);
+            background: #0b0d12;
+        }
+        #member-modal .mm-photo-wrap img {
+            width: 100%;
+            height: 100%;
+            max-height: none;
+            object-fit: cover;
+            border: none;
+            border-radius: 0;
+            display: block;
+        }
+        #member-modal .mm-header-info {
+            flex-grow: 1;
+            min-width: 0;
+        }
+        #member-modal .mm-badges {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        #member-modal .mm-code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 800;
+            background: #facc15;
+            color: #0b0d12;
+            padding: 3px 9px;
+            border-radius: 6px;
+        }
+        #member-modal .mm-role {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 3px 12px;
+            border-radius: 99px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        #member-modal .mm-name {
+            font-size: 1.58rem;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.25;
+            margin-bottom: 10px;
+        }
+        #member-modal .mm-meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        #member-modal .mm-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        #member-modal a.mm-pill:hover {
+            border-color: #facc15;
+            color: #facc15;
+        }
+        #member-modal .mm-progress-box {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.1), rgba(250, 204, 21, 0.08));
+            border: 1px solid rgba(34, 197, 94, 0.32);
+            border-radius: 14px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+        #member-modal .mm-progress-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 0.84rem;
+        }
+        #member-modal .mm-progress-label {
+            font-weight: 700;
+            color: #86efac;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        #member-modal .mm-progress-stat {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: #fde047;
+            font-weight: 700;
+        }
+        #member-modal .mm-progress-track {
+            width: 100%;
+            height: 8px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        #member-modal .mm-progress-fill {
+            height: 100%;
+            width: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #22c55e, #facc15);
+        }
+        #member-modal .mm-sections {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+        #member-modal .mm-panel {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 16px 18px;
+        }
+        #member-modal .mm-panel h4 {
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #facc15;
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #member-modal .mm-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        #member-modal .mm-list li {
+            font-size: 0.84rem;
+            line-height: 1.55;
+            color: #cbd5e1;
+            padding-left: 18px;
+            position: relative;
+        }
+        #member-modal .mm-list li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: #facc15;
+            font-weight: 700;
+        }
+        #member-modal .mm-skills-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        #member-modal .mm-skill-item {
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            color: #e0f2fe;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 0.83rem;
+            line-height: 1.45;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        #member-modal .mm-skill-item i {
+            color: #38bdf8;
+            margin-top: 3px;
+            flex-shrink: 0;
+        }
+        #member-modal .mm-nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        #member-modal .mm-nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            padding: 9px 15px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: var(--transition);
+        }
+        #member-modal .mm-nav-btn:hover {
+            background: #facc15;
+            color: #0b0d12;
+            border-color: #facc15;
+        }
+        @media (max-width: 720px) {
+            #member-modal .mm-top {
+                flex-direction: column;
+                text-align: center;
+            }
+            #member-modal .mm-badges,
+            #member-modal .mm-meta-row {
+                justify-content: center;
+            }
+            #member-modal .mm-sections {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
     <section id="members">
         <div class="container">
             <div class="section-header">
                 <span class="section-subtitle">Đội ngũ thực hiện — Nhóm 06 (Ngũ Đại Âm Binh)</span>
                 <h2 class="section-title">Gương Mặt Thành Viên</h2>
-                <p class="section-desc">Tập thể 05 thành viên thực hiện dự án <span style="white-space: nowrap;">BODY DETECTIVE</span>.</p>
+                <p class="section-desc">Tập thể 05 thành viên thực hiện dự án <span style="white-space: nowrap;">BODY DETECTIVE</span> (nhấp vào ảnh từng thành viên để xem hồ sơ chi tiết).</p>
             </div>
 
             <!-- Khung Ảnh Nhóm: Dán nguyên link Google Drive vào data-drive-link bên dưới -->
@@ -1731,88 +2043,174 @@
                 <!-- Thành viên 1: Nhóm trưởng -->
                 <div class="member-card">
                     <span class="detective-badge">#01</span>
-                    <div class="member-avatar-wrapper">
+                    <div class="member-avatar-wrapper" onclick="openMemberModal('minh')" title="Nhấn để xem ảnh lớn & hồ sơ chi tiết">
                         <img src="https://lh3.googleusercontent.com/d/1Vx8wdeEQdcZ0GHDGQ0Oi9pDkhtZo5P0J=w500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1Vx8wdeEQdcZ0GHDGQ0Oi9pDkhtZo5P0J';" alt="Lê Thanh Bảo Minh" class="member-avatar">
                     </div>
-                    <span class="role-tag leader"><i class="fa-solid fa-crown"></i> Nhóm Trưởng</span>
+                    <span class="role-tag leader"><i class="fa-solid fa-crown"></i> Leader</span>
                     <h3 class="member-name">Lê Thanh Bảo Minh</h3>
                     <div class="member-id">MSSV: 26127287</div>
                     <p class="member-desc">Điều phối toàn bộ dự án, phân chia công việc, phụ trách nội dung lá bài, thiết kế và gia công Board game, thuyết trình dự án.</p>
-                    <div class="member-socials">
-                        <a href="mailto:ltbminh2631@clc.fitus.edu.vn" title="ltbminh2631@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> ltbminh2631@clc.fitus.edu.vn</a>
+                    <div class="member-actions-stack">
+                        <button type="button" class="btn-member-detail" onclick="openMemberModal('minh')">
+                            <i class="fa-solid fa-id-card"></i> Hồ sơ chi tiết
+                        </button>
+                        <div class="member-socials">
+                            <a href="mailto:ltbminh2631@clc.fitus.edu.vn" title="ltbminh2631@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> ltbminh2631@clc.fitus.edu.vn</a>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Thành viên 2: Code chính -->
                 <div class="member-card">
                     <span class="detective-badge">#02</span>
-                    <div class="member-avatar-wrapper">
+                    <div class="member-avatar-wrapper" onclick="openMemberModal('bao')" title="Nhấn để xem ảnh lớn & hồ sơ chi tiết">
                         <img src="https://lh3.googleusercontent.com/d/1ipL_s-6rSy7-q6aVCNhuBlh93y8ouL4E=w500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1ipL_s-6rSy7-q6aVCNhuBlh93y8ouL4E';" alt="Trương Gia Bảo" class="member-avatar">
                     </div>
                     <span class="role-tag dev"><i class="fa-solid fa-code"></i> Lead Developer</span>
                     <h3 class="member-name">Trương Gia Bảo</h3>
                     <div class="member-id">MSSV: 26127051</div>
-                    <p class="member-desc">Phụ trách lập trình chính, phát triển giao diện website tổng hợp, biểu mẫu khảo sát và xử lý kỹ thuật demo.</p>
-                    <div class="member-socials">
-                        <a href="mailto:tgbao2633@clc.fitus.edu.vn" title="tgbao2633@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> tgbao2633@clc.fitus.edu.vn</a>
+                    <p class="member-desc">Phụ trách lập trình chính, phát triển giao diện website tổng hợp, biểu mẫu khảo sát và xử lý kỹ thuật demo, quay chụp.</p>
+                    <div class="member-actions-stack">
+                        <button type="button" class="btn-member-detail" onclick="openMemberModal('bao')">
+                            <i class="fa-solid fa-id-card"></i> Hồ sơ chi tiết
+                        </button>
+                        <div class="member-socials">
+                            <a href="mailto:tgbao2633@clc.fitus.edu.vn" title="tgbao2633@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> tgbao2633@clc.fitus.edu.vn</a>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Thành viên 3: Thiết kế & Chế tác Board Game -->
                 <div class="member-card">
                     <span class="detective-badge">#03</span>
-                    <div class="member-avatar-wrapper">
+                    <div class="member-avatar-wrapper" onclick="openMemberModal('hieu')" title="Nhấn để xem ảnh lớn & hồ sơ chi tiết">
                         <img src="https://lh3.googleusercontent.com/d/1mD7JC-61xXhrCEfe8beOmn99iJYU21m6=w500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1mD7JC-61xXhrCEfe8beOmn99iJYU21m6';" alt="Lê Minh Hiếu" class="member-avatar">
                     </div>
                     <span class="role-tag"><i class="fa-solid fa-compass-drafting"></i> Board Game Craft</span>
                     <h3 class="member-name">Lê Minh Hiếu</h3>
                     <div class="member-id">MSSV: 26127121</div>
                     <p class="member-desc">Thiết kế hình ảnh nhận diện, gia công thủ công bộ board game vật lý và phối hợp quay phim, hậu kỳ video.</p>
-                    <div class="member-socials">
-                        <a href="mailto:lmhieu2627@clc.fitus.edu.vn" title="lmhieu2627@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> lmhieu2627@clc.fitus.edu.vn</a>
+                    <div class="member-actions-stack">
+                        <button type="button" class="btn-member-detail" onclick="openMemberModal('hieu')">
+                            <i class="fa-solid fa-id-card"></i> Hồ sơ chi tiết
+                        </button>
+                        <div class="member-socials">
+                            <a href="mailto:lmhieu2627@clc.fitus.edu.vn" title="lmhieu2627@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> lmhieu2627@clc.fitus.edu.vn</a>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Thành viên 4: Thiết kế & Chế tác Board Game -->
                 <div class="member-card">
                     <span class="detective-badge">#04</span>
-                    <div class="member-avatar-wrapper">
+                    <div class="member-avatar-wrapper" onclick="openMemberModal('phuoc')" title="Nhấn để xem ảnh lớn & hồ sơ chi tiết">
                         <img src="https://lh3.googleusercontent.com/d/17XBMr19pp5saZcT8kWZ21DUGCc5K0NMS=w500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=17XBMr19pp5saZcT8kWZ21DUGCc5K0NMS';" alt="Huỳnh Ngọc Mai Phước" class="member-avatar">
                     </div>
                     <span class="role-tag"><i class="fa-solid fa-palette"></i> Board Game Craft</span>
                     <h3 class="member-name">Huỳnh Ngọc Mai Phước</h3>
                     <div class="member-id">MSSV: 26127376</div>
                     <p class="member-desc">Chế tác thủ công bàn chơi, hộp đựng, thẻ bài minh họa và phối hợp quay dựng tư liệu truyền thông, giám sát thẩm mỹ cho dự án.</p>
-                    <div class="member-socials">
-                        <a href="mailto:hnmphuoc2635@clc.fitus.edu.vn" title="hnmphuoc2635@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> hnmphuoc2635@clc.fitus.edu.vn</a>
+                    <div class="member-actions-stack">
+                        <button type="button" class="btn-member-detail" onclick="openMemberModal('phuoc')">
+                            <i class="fa-solid fa-id-card"></i> Hồ sơ chi tiết
+                        </button>
+                        <div class="member-socials">
+                            <a href="mailto:hnmphuoc2635@clc.fitus.edu.vn" title="hnmphuoc2635@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> hnmphuoc2635@clc.fitus.edu.vn</a>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Thành viên 5: Support & Tài liệu -->
                 <div class="member-card">
                     <span class="detective-badge">#05</span>
-                    <div class="member-avatar-wrapper">
+                    <div class="member-avatar-wrapper" onclick="openMemberModal('hien')" title="Nhấn để xem ảnh lớn & hồ sơ chi tiết">
                         <img src="https://lh3.googleusercontent.com/d/1lSfyfSAQ3VRmoIOgy5W7ABx1rHakqFiv=w500" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1lSfyfSAQ3VRmoIOgy5W7ABx1rHakqFiv';" alt="Nguyễn Đức Hiên" class="member-avatar">
                     </div>
                     <span class="role-tag"><i class="fa-solid fa-file-pen"></i> Support</span>
                     <h3 class="member-name">Nguyễn Đức Hiên</h3>
                     <div class="member-id">MSSV: 26127118</div>
-                    <p class="member-desc">Hỗ trợ viết các tài liệu, văn bản, bản kế hoạch và kiểm tra lại các tài liệu.</p>
-                    <div class="member-socials">
-                        <a href="mailto:ndhien2609@clc.fitus.edu.vn" title="ndhien2609@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> ndhien2609@clc.fitus.edu.vn</a>
+                    <p class="member-desc">Hỗ trợ viết và kiểm tra các tài liệu, văn bản, bản kế hoạch và phối hợp quay dựng tư liệu truyền thông.</p>
+                    <div class="member-actions-stack">
+                        <button type="button" class="btn-member-detail" onclick="openMemberModal('hien')">
+                            <i class="fa-solid fa-id-card"></i> Hồ sơ chi tiết
+                        </button>
+                        <div class="member-socials">
+                            <a href="mailto:ndhien2609@clc.fitus.edu.vn" title="ndhien2609@clc.fitus.edu.vn"><i class="fa-solid fa-envelope"></i> ndhien2609@clc.fitus.edu.vn</a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <script>
+    <!-- Modal Hồ Sơ Chi Tiết Từng Thành Viên -->
+    <div class="lightbox" id="member-modal" onclick="closeMemberModal(event)">
+        <div class="lightbox-content member-modal-card">
+            <button class="lightbox-close" onclick="closeMemberModal(event)" style="top: 16px; right: 20px;" aria-label="Đóng">&times;</button>
+
+            <div class="mm-top">
+                <div class="mm-photo-wrap">
+                    <img id="mm-avatar" src="" referrerpolicy="no-referrer" alt="Ảnh chân dung thành viên">
+                </div>
+                <div class="mm-header-info">
+                    <div class="mm-badges">
+                        <span class="mm-code" id="mm-code">#01</span>
+                        <span class="mm-role" id="mm-role">Leader</span>
+                    </div>
+                    <h3 class="mm-name" id="mm-name">Lê Thanh Bảo Minh</h3>
+                    <div class="mm-meta-row">
+                        <span class="mm-pill"><i class="fa-solid fa-id-badge" style="color:#facc15;"></i> MSSV: <strong id="mm-mssv">26127287</strong></span>
+                        <a class="mm-pill" id="mm-email-link" href="mailto:ltbminh2631@clc.fitus.edu.vn">
+                            <i class="fa-solid fa-envelope" style="color:#facc15;"></i> <span id="mm-email">ltbminh2631@clc.fitus.edu.vn</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mm-progress-box">
+                <div class="mm-progress-top">
+                    <span class="mm-progress-label"><i class="fa-solid fa-circle-check"></i> Mức độ hoàn thành: <span id="mm-completion">Hoàn thành toàn bộ đầu việc được giao</span></span>
+                    <span class="mm-progress-stat" id="mm-stat">Tham gia 09/09 hoạt động • Đóng góp: 21%</span>
+                </div>
+                <div class="mm-progress-track">
+                    <div class="mm-progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="mm-sections">
+                <div class="mm-panel">
+                    <h4><i class="fa-solid fa-list-check"></i> Nhiệm Vụ Cụ Thể</h4>
+                    <ul class="mm-list" id="mm-tasks"></ul>
+                </div>
+                <div class="mm-panel">
+                    <h4><i class="fa-solid fa-screwdriver-wrench"></i> Kỹ Năng Phụ Trách</h4>
+                    <div class="mm-skills-list" id="mm-skills"></div>
+                </div>
+            </div>
+
+            <div class="mm-nav-footer">
+                <button type="button" class="mm-nav-btn" onclick="stepMemberModal(-1)">
+                    <i class="fa-solid fa-arrow-left"></i> Thành viên trước
+                </button>
+                <span style="font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #94a3b8;" id="mm-counter">1 / 5</span>
+                <button type="button" class="mm-nav-btn" onclick="stepMemberModal(1)">
+                    Thành viên tiếp theo <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+<script>
         (function initTeamPhoto() {
             const frame = document.getElementById('team-photo-frame');
             const img = document.getElementById('team-photo-img');
             if (!frame || !img) return;
 
-            const raw = (img.getAttribute('data-drive-link') || '').trim();
+            const attrLink = (img.getAttribute('data-drive-link') || '').trim();
+            const raw = (!attrLink || attrLink === 'LINK_ANH_NHOM_06')
+                ? 'https://drive.google.com/file/d/1WXwZEeQXidEH__0uKAxgIxHYTIsJsc_g/view?usp=drive_link'
+                : attrLink;
+
             const showPlaceholder = () => {
                 img.style.display = 'none';
                 frame.style.cursor = 'default';
@@ -1822,16 +2220,11 @@
                         '<div class="team-photo-placeholder">' +
                             '<i class="fa-solid fa-users-viewfinder" style="font-size:2.3rem;color:#facc15;"></i>' +
                             '<div style="font-weight:700;color:#f8fafc;font-size:1rem;">Khung Ảnh Tập Thể Nhóm 06 — Ngũ Đại Âm Binh</div>' +
-                            '<div style="font-size:0.82rem;color:#94a3b8;max-width:460px;">Dán nguyên đường dẫn chia sẻ Google Drive (đã bật công khai) vào <code style="color:#facc15;">data-drive-link="..."</code> để hiển thị ảnh nhóm.</div>' +
+                            '<div style="font-size:0.82rem;color:#94a3b8;max-width:460px;">Không tải được ảnh nhóm. Kiểm tra lại quyền chia sẻ công khai trên Google Drive.</div>' +
                         '</div>'
                     );
                 }
             };
-
-            if (!raw || raw === 'LINK_ANH_NHOM_06') {
-                showPlaceholder();
-                return;
-            }
 
             const match = raw.match(/\/d\/([a-zA-Z0-9_-]+)/) || raw.match(/[?&]id=([a-zA-Z0-9_-]+)/);
             const fileId = match ? match[1] : (/^[a-zA-Z0-9_-]{20,}$/.test(raw) ? raw : '');
@@ -1847,7 +2240,194 @@
             };
 
             img.src = fileId ? ('https://lh3.googleusercontent.com/d/' + fileId + '=w1600') : raw;
+            if (img.complete && img.naturalWidth > 0) {
+                frame.classList.add('has-photo');
+            }
         })();
+
+        const MEMBERS_DATA = {
+            minh: {
+                code: '#01',
+                name: 'Lê Thanh Bảo Minh',
+                mssv: '26127287',
+                role: 'Leader (Nhóm Trưởng)',
+                email: 'ltbminh2631@clc.fitus.edu.vn',
+                fileId: '1Vx8wdeEQdcZ0GHDGQ0Oi9pDkhtZo5P0J',
+                completion: 'Hoàn thành đầy đủ đầu việc được giao (Xuất sắc)',
+                stat: 'Tham gia 09/09 hoạt động • Đóng góp: 21%',
+                tasks: [
+                    'Phụ trách điều phối chung cả 4 giai đoạn dự án; lên kế hoạch tuần, tổng hợp và rà soát tiến độ Code & Board game.',
+                    'Chuẩn bị dụng cụ, tổng hợp tài liệu và đóng góp ý tưởng chính.',
+                    'Hoàn thiện bộ luật chơi, hệ thống tính điểm và biên soạn toàn bộ nội dung thẻ bài.',
+                    'Trực tiếp gia công board game vật lý (bàn cờ, thẻ bài, quân cờ, xúc xắc, hộp đựng).',
+                    'Lên kịch bản, tham gia diễn xuất và Edit video giới thiệu sản phẩm; thiết kế Poster quảng bá.',
+                    'Làm slide báo cáo và hỗ trợ báo cáo sản phẩm trước giảng viên.',
+                    'Tham gia đầy đủ 09 hoạt động chung của nhóm (họp nhóm lần 1–6, vẽ mind map, thu thập & kiểm chứng kiến thức y khoa, playtest & tinh chỉnh sản phẩm).'
+                ],
+                skills: [
+                    'Quản lý dự án & điều phối tiến độ nhóm.',
+                    'Biên soạn nội dung chuyên môn & sáng tạo kịch bản.',
+                    'Thiết kế ấn phẩm truyền thông (Poster, Slide) & hậu kỳ dựng phim (Video Editing).',
+                    'Chế tác thủ công & tư duy thiết kế luật chơi.'
+                ]
+            },
+            bao: {
+                code: '#02',
+                name: 'Trương Gia Bảo',
+                mssv: '26127051',
+                role: 'Lead Developer',
+                email: 'tgbao2633@clc.fitus.edu.vn',
+                fileId: '1ipL_s-6rSy7-q6aVCNhuBlh93y8ouL4E',
+                completion: 'Hoàn thành đầy đủ đầu việc được giao (Xuất sắc)',
+                stat: 'Tham gia 09/09 hoạt động • Đóng góp: 21%',
+                tasks: [
+                    'Thiết kế cấu trúc giao diện và lập trình hoàn chỉnh Website hỗ trợ (biểu mẫu khảo sát, trang thống kê, thư viện kiến thức).',
+                    'Tìm kiếm nội dung nền tảng; chuẩn bị dụng cụ, tổng hợp tài liệu và đóng góp ý tưởng chính.',
+                    'Trực tiếp gia công board game vật lý (bàn cờ, thẻ bài, quân cờ, xúc xắc, hộp đựng).',
+                    'Đảm nhiệm quay video giới thiệu sản phẩm.',
+                    'Trực tiếp báo cáo và trình bày cuốn báo cáo, demo website.',
+                    'Tham gia đầy đủ 09 hoạt động chung của nhóm (họp nhóm lần 1–6, vẽ mind map, thu thập & kiểm chứng kiến thức y khoa, playtest & tinh chỉnh sản phẩm).'
+                ],
+                skills: [
+                    'Thiết kế UI/UX & Lập trình Web Full-stack.',
+                    'Gia công & hoàn thiện kỹ thuật sản phẩm vật lý.',
+                    'Kỹ thuật quay phim & sản xuất hình ảnh.',
+                    'Thuyết trình demo sản phẩm công nghệ.'
+                ]
+            },
+            hieu: {
+                code: '#03',
+                name: 'Lê Minh Hiếu',
+                mssv: '26127121',
+                role: 'Board Game Craft',
+                email: 'lmhieu2627@clc.fitus.edu.vn',
+                fileId: '1mD7JC-61xXhrCEfe8beOmn99iJYU21m6',
+                completion: 'Hoàn thành đầy đủ đầu việc được giao (Xuất sắc)',
+                stat: 'Tham gia 09/09 hoạt động • Đóng góp: 21%',
+                tasks: [
+                    'Tìm kiếm nội dung nền tảng; kiểm tra nội dung và in hình ảnh phục vụ Mind map & tài liệu.',
+                    'Thiết kế biểu mẫu khảo sát thói quen sinh hoạt và sức khỏe sinh viên.',
+                    'Hoàn thiện bộ luật chơi, hệ thống tính điểm.',
+                    'Thiết kế đồ họa thẻ bài, bàn chơi và hộp đựng.',
+                    'Hỗ trợ rà soát tiến độ và lập biên bản họp tuần.',
+                    'Tham gia diễn xuất trong video quảng cáo sản phẩm.',
+                    'Hỗ trợ báo cáo sản phẩm tổng kết.',
+                    'Tham gia đầy đủ 09 hoạt động chung của nhóm (họp nhóm lần 1–6, vẽ mind map, thu thập & kiểm chứng kiến thức y khoa, playtest & tinh chỉnh sản phẩm).'
+                ],
+                skills: [
+                    'Nghiên cứu tài liệu & thiết kế khảo sát định lượng.',
+                    'Xây dựng cơ chế trò chơi (Game Mechanics) & thiết kế đồ họa ấn phẩm.',
+                    'Kiểm duyệt chất lượng nội dung & thư ký hành chính.',
+                    'Làm việc nhóm & diễn xuất truyền thông.'
+                ]
+            },
+            phuoc: {
+                code: '#04',
+                name: 'Huỳnh Ngọc Mai Phước',
+                mssv: '26127376',
+                role: 'Board Game Craft',
+                email: 'hnmphuoc2635@clc.fitus.edu.vn',
+                fileId: '17XBMr19pp5saZcT8kWZ21DUGCc5K0NMS',
+                completion: 'Hoàn thành đầy đủ đầu việc được giao (Xuất sắc)',
+                stat: 'Tham gia 09/09 hoạt động • Đóng góp: 21%',
+                tasks: [
+                    'Chủ concept phối màu; lên bố cục, tô màu, vẽ hình và trang trí cho Mind map.',
+                    'Chuẩn bị dụng cụ, tổng hợp tài liệu và đóng góp ý tưởng chính.',
+                    'Hoàn thiện bộ luật chơi, hệ thống tính điểm.',
+                    'Thiết kế đồ họa thẻ bài, bàn chơi và hộp đựng.',
+                    'Hỗ trợ rà soát tiến độ và lập biên bản họp tuần.',
+                    'Tham gia diễn xuất trong video quảng cáo sản phẩm.',
+                    'Thiết kế slide báo cáo; trực tiếp báo cáo trình bày video, poster, cuốn báo cáo và website.',
+                    'Tham gia đầy đủ 09 hoạt động chung của nhóm (họp nhóm lần 1–6, vẽ mind map, thu thập & kiểm chứng kiến thức y khoa, playtest & tinh chỉnh sản phẩm).'
+                ],
+                skills: [
+                    'Thiết kế mỹ thuật, minh họa & định hình Concept màu sắc.',
+                    'Thiết kế đồ họa sản phẩm (Board Game & Slide thuyết trình).',
+                    'Kỹ năng thuyết trình & báo cáo trước hội đồng.',
+                    'Phối hợp rà soát tiến độ & diễn xuất.'
+                ]
+            },
+            hien: {
+                code: '#05',
+                name: 'Nguyễn Đức Hiên',
+                mssv: '26127118',
+                role: 'Support',
+                email: 'ndhien2609@clc.fitus.edu.vn',
+                fileId: '1lSfyfSAQ3VRmoIOgy5W7ABx1rHakqFiv',
+                completion: 'Hoàn thành đầy đủ đầu việc được giao (Đạt yêu cầu)',
+                stat: 'Tham gia 09/09 hoạt động • Đóng góp: 16%',
+                tasks: [
+                    'Kiểm tra chất lượng nội dung và phụ trách in ấn hình ảnh cho dự án.',
+                    'Hỗ trợ rà soát tiến độ chung và lập biên bản họp tuần.',
+                    'Tham gia diễn xuất trong video quảng cáo sản phẩm.',
+                    'Hỗ trợ công tác báo cáo sản phẩm tổng kết.',
+                    'Tham gia đầy đủ 09 hoạt động chung của nhóm (họp nhóm lần 1–6, vẽ mind map, thu thập & kiểm chứng kiến thức y khoa, playtest & tinh chỉnh sản phẩm).'
+                ],
+                skills: [
+                    'Kiểm duyệt nội dung & hậu cần in ấn.',
+                    'Thư ký hành chính, ghi nhận biên bản & giám sát tiến độ.',
+                    'Diễn xuất truyền thông & hỗ trợ tổ chức báo cáo.'
+                ]
+            }
+        };
+
+        const MEMBER_ORDER = ['minh', 'bao', 'hieu', 'phuoc', 'hien'];
+        let currentMemberIndex = 0;
+
+        function openMemberModal(memberKey) {
+            const idx = MEMBER_ORDER.indexOf(memberKey);
+            if (idx === -1) return;
+            currentMemberIndex = idx;
+            renderMemberModal(MEMBER_ORDER[currentMemberIndex]);
+            document.getElementById('member-modal').classList.add('active');
+        }
+
+        function stepMemberModal(delta) {
+            currentMemberIndex = (currentMemberIndex + delta + MEMBER_ORDER.length) % MEMBER_ORDER.length;
+            renderMemberModal(MEMBER_ORDER[currentMemberIndex]);
+        }
+
+        function renderMemberModal(memberKey) {
+            const m = MEMBERS_DATA[memberKey];
+            if (!m) return;
+
+            const avatarEl = document.getElementById('mm-avatar');
+            avatarEl.onerror = function () {
+                this.onerror = null;
+                this.src = 'https://drive.google.com/thumbnail?id=' + m.fileId + '&sz=w800';
+            };
+            avatarEl.src = 'https://lh3.googleusercontent.com/d/' + m.fileId + '=w800';
+            avatarEl.alt = m.name;
+
+            document.getElementById('mm-code').textContent = m.code;
+            document.getElementById('mm-role').textContent = m.role;
+            document.getElementById('mm-name').textContent = m.name;
+            document.getElementById('mm-mssv').textContent = m.mssv;
+            document.getElementById('mm-email').textContent = m.email;
+            document.getElementById('mm-email-link').href = 'mailto:' + m.email;
+            document.getElementById('mm-completion').textContent = m.completion;
+            document.getElementById('mm-stat').textContent = m.stat;
+            document.getElementById('mm-counter').textContent = (currentMemberIndex + 1) + ' / ' + MEMBER_ORDER.length;
+
+            document.getElementById('mm-tasks').innerHTML = m.tasks.map(t => '<li>' + t + '</li>').join('');
+            document.getElementById('mm-skills').innerHTML = m.skills.map(s =>
+                '<div class="mm-skill-item"><i class="fa-solid fa-check-circle"></i><span>' + s + '</span></div>'
+            ).join('');
+        }
+
+        function closeMemberModal(event) {
+            if (event.target.id === 'member-modal' || event.target.classList.contains('lightbox-close')) {
+                document.getElementById('member-modal').classList.remove('active');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modal = document.getElementById('member-modal');
+            if (!modal || !modal.classList.contains('active')) return;
+            if (e.key === 'Escape') modal.classList.remove('active');
+            if (e.key === 'ArrowRight') stepMemberModal(1);
+            if (e.key === 'ArrowLeft') stepMemberModal(-1);
+        });
     </script>
 
     <!-- Tổng Hợp Biên Bản Thành Lập Nhóm & Hồ Sơ Dự Án -->
@@ -1864,9 +2444,9 @@
                 <div class="doc-card">
                     <div class="doc-header">
                         <div class="doc-icon"><i class="fa-solid fa-file-signature"></i></div>
-                        <span class="doc-code">BB-TLN-06</span>
+                        <span class="doc-code">TLN-QTN-06</span>
                     </div>
-                    <h3>Biên Bản Thành Lập Nhóm 06</h3>
+                    <h3>Hợp Đồng Thành Lập & Quy Tắc Nhóm 6</h3>
                     <p>Văn bản thống nhất cơ cấu nhân sự, bầu nhóm trưởng, phân công vai trò chuyên trách và nguyên tắc làm việc nhóm.</p>
                     <ul class="doc-meta">
                         <li><i class="fa-solid fa-users"></i> Thành viên ký xác nhận: 05/05</li>
@@ -1886,10 +2466,10 @@
                     <p>Bảng phân rã hạng mục công việc, phân công nhân sự và theo dõi tiến độ triển khai dự án theo từng giai đoạn.</p>
                     <ul class="doc-meta">
                         <li><i class="fa-solid fa-layer-group"></i> Chia thành 04 nhóm việc trọng tâm</li>
-                        <li><i class="fa-solid fa-timeline"></i> Lộ trình chi tiết từ 18/10 – 21/11/2026</li>
+                        <li><i class="fa-solid fa-timeline"></i> Lộ trình chi tiết từ 18/10 – 12/12/2026</li>
                         <li><i class="fa-solid fa-user-check"></i> Phân công đầu mối 05 thành viên & tiến độ</li>
                     </ul>
-                    <a href="https://drive.google.com/file/d/1S3QrrGqz8vMR3bUdFRo-CaIukvFJUGdo/view?usp=sharing" target="_blank" class="btn-sm btn-sm-primary"><i class="fa-solid fa-file-pdf"></i> Mở Hồ Sơ PDF</a>
+                    <a href="https://drive.google.com/file/d/1JUmV6SuFkSZfZayELZeicN4Duu-logTK/view?usp=drive_link" target="_blank" rel="noopener noreferrer" class="btn-sm btn-sm-primary"><i class="fa-solid fa-file-pdf"></i> Mở Hồ Sơ PDF</a>
                 </div>
 
                 <!-- Tài liệu 3: Luật chơi & Hệ thống thẻ bài -->
@@ -1972,10 +2552,7 @@
                 <!-- Sản phẩm 2: Board Game Vật Lý & Mẫu Khuôn Hộp -->
                 <div class="product-card">
                     <div class="product-img-box" onclick="openLightbox(this)">
-                        <img src="https://lh3.googleusercontent.com/d/1-8UB37hfBut2z25A_GiDaQtq6rkai0Lz=w1000"
-     referrerpolicy="no-referrer"
-     onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1-8UB37hfBut2z25A_GiDaQtq6rkai0Lz&sz=w1000';"
-     alt="Bộ Board Game vật lý & Vỏ hộp CAUTION: TRACES" class="product-img">
+                        <img src="https://lh3.googleusercontent.com/d/1-8UB37hfBut2z25A_GiDaQtq6rkai0Lz=w1000"referrerpolicy="no-referrer"onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1-8UB37hfBut2z25A_GiDaQtq6rkai0Lz&sz=w1000';"alt="Bộ Board Game vật lý & Vỏ hộp CAUTION: TRACES" class="product-img">
                         <span class="img-badge"><i class="fa-solid fa-magnifying-glass-plus"></i> Phóng to</span>
                     </div>
                     <div class="product-content">
@@ -2111,9 +2688,9 @@
                     <div class="meeting-photo" onclick="openLightbox(this)">
                         <span class="meeting-week">PHIÊN 02</span>
                         <span class="photo-zoom-hint"><i class="fa-solid fa-expand"></i></span>
-                        <img src="https://lh3.googleusercontent.com/d/1ZcOp8kqERpa6FFfjnXsnoDBnDnZDBAFg=w1000"
+                        <img src="https://lh3.googleusercontent.com/d/1RfiyYTb8F1vlKwpI87Av447UfG1vA35C=w1000"
                              referrerpolicy="no-referrer"
-                             onerror="this.onerror=null; this.src='https://drive.google.com/uc?export=view&id=1ZcOp8kqERpa6FFfjnXsnoDBnDnZDBAFg';"
+                             onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1RfiyYTb8F1vlKwpI87Av447UfG1vA35C&sz=w1000';"
                              alt="Buổi họp 2: Phác thảo nội dung Board Game & làm Website">
                     </div>
                     <div class="meeting-body">
@@ -2262,7 +2839,7 @@
                 </span>
                 <span class="footer-brand-name">NGŨ ĐẠI ÂM BINH — NHÓM 06</span>
             </div>
-            <p class="footer-copy" style="white-space: nowrap;">
+            <p class="footer-copy">
                 © 2026 - 2027 <strong>Nhóm 06 (Group 06)</strong> — Dự án BODY DETECTIVE. <em>“Mỗi thói quen là một manh mối — mỗi kiến thức là một chìa khóa để hiểu cơ thể.”</em>
             </p>
         </div>
